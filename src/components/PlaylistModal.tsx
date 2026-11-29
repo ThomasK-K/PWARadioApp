@@ -1,35 +1,60 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import type { Track, Playlist } from "../types/types";
+import { getPlaylists, addTracksToPlaylist } from "../utils/playlistUtils";
+import { useRecoilState } from "recoil";
+import { selectedMpdUrlState } from "../state/mpdUrls";
+
 interface ConfirmModalProps {
   open: boolean;
-  title?: string;
-  message: string;
-  onResult: (confirmed: boolean) => void;
+  tracks: Track[];
+  onClose: (confirmed: boolean) => void;
 }
+export const AddTracksModal = React.memo<ConfirmModalProps>(
+  ({ open, tracks, onClose }) => {
+    const [selectedPlaylist, setSelectedPlaylist] = useState<Playlist | null>(
+      null,
+    );
+    const [playlists, setPlaylists] = useState<Playlist[]>([]);
+    const [selectedUrl] = useRecoilState(selectedMpdUrlState);
 
-export const PlaylistModal = React.memo<ConfirmModalProps>(
-  ({ open, title = "Bitte Playlist wählen", message, onResult }) => {
     useEffect(() => {
       const handleKeyDown = (event: KeyboardEvent) => {
         if (event.key === "Escape") {
-          onResult(false);
+          onClose(false);
         }
       };
-
       if (open) {
         window.addEventListener("keydown", handleKeyDown);
+        const fetchPlaylists = async () => {
+          const data = await getPlaylists(selectedUrl);
+          setPlaylists(data);
+        };
+        fetchPlaylists();
       }
-
       return () => window.removeEventListener("keydown", handleKeyDown);
-    }, [open, onResult]);
+    }, [open, onClose]);
 
+    const handleSelectedPlaylist = (playlist: Playlist | null) => {
+      console.log("Selected playlist: ", playlist);
+      setSelectedPlaylist(playlist);
+    };  
+
+
+    const addTracks2Playlist = async () => {
+      await Promise.all(tracks.map((track) => addTracksToPlaylist(
+        selectedUrl,
+        selectedPlaylist?.url || "",
+        track?.file|| ""
+      ))); 
+      onClose(true);
+    };
     if (!open) return null;
-
     return (
       <div
         className="modal d-block"
         tabIndex={-1}
         style={{ background: "rgba(0,0,0,0.7)" }}
-        onClick={() => onResult(false)}
+        onClick={() => onClose(false)}
       >
         <div
           className="modal-dialog modal-dialog-centered"
@@ -37,31 +62,52 @@ export const PlaylistModal = React.memo<ConfirmModalProps>(
         >
           <div className="modal-content">
             <div className="modal-header">
-              <h5 className="modal-title">{title}</h5>
+              <h5 className="modal-title">Playlist wählen</h5>
               <button
                 type="button"
                 className="btn-close"
                 aria-label="Schließen"
-                onClick={() => onResult(false)}
+                onClick={() => onClose(false)}
               />
             </div>
 
+            <div className="settings-input-container">
+              <label className="settings-label">Playlist:</label>
+              <div className="settings-dropdown">
+                <select
+                  value={selectedPlaylist?.id || ""}
+                  onChange={(e) =>
+                    handleSelectedPlaylist(playlists.find(p => p.id === e.target.value) || null)
+                  }
+                  className="settings-select"
+                >
+                  {playlists.map((playlist) => (
+                    <option key={playlist.id} value={playlist.id}>
+                      {playlist.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
             <div className="modal-body">
-              <p className="mb-0">{message}</p>
+              <p className="mb-0">
+                Möchten Sie die ausgewählten Tracks zur Playlist hinzufügen?
+              </p>
             </div>
 
             <div className="modal-footer">
               <button
                 type="button"
                 className="btn btn-secondary"
-                onClick={() => onResult(false)}
+                onClick={() => onClose(false)}
               >
                 Nein
               </button>
               <button
                 type="button"
                 className="btn btn-danger"
-                onClick={() => onResult(true)}
+                onClick={() => addTracks2Playlist()}
               >
                 Ja
               </button>
@@ -73,4 +119,4 @@ export const PlaylistModal = React.memo<ConfirmModalProps>(
   },
 );
 
-PlaylistModal.displayName = "Playlist wählen";
+AddTracksModal.displayName = "Playlist wählen";

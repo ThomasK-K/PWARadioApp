@@ -7,7 +7,6 @@ import { useRecoilState } from "recoil";
 import { selectedMpdUrlState } from "../state/mpdUrls";
 import { actualStreamState } from "../state/actualStream";
 
-
 interface FavoriteStreamsProps {
   favoriteStreams: RadioStream[];
   onToggleFavorite: (stream: RadioStream) => void;
@@ -23,7 +22,7 @@ const FavoriteStreams: React.FC<FavoriteStreamsProps> = ({
   const handlePlayPress = async (stream: RadioStream) => {
     try {
       setSelectedStream(stream);
-       setActualStream(stream.name);
+      setActualStream(stream.name);
       // safeSetItem("selectedStream", stream);
       playStream(stream, "mpd", selectedUrl);
     } catch (error) {

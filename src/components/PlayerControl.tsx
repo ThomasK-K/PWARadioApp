@@ -6,7 +6,7 @@ import { radioModeState } from "../state/radioMode";
 import { useAudioPlayer } from "../hooks/useAudioPlayer";
 import { songUpdateInterval } from "../state/songInterval";
 import { safeGetItem } from "../utils/storageUtils";
-import { actualStreamState} from "../state/actualStream";
+import { actualStreamState } from "../state/actualStream";
 import defaultAlbumArt from "../assets/no-album-art.svg";
 
 // --- Helper Components ---
@@ -115,6 +115,7 @@ export const PlayerControl: React.FC = () => {
     setError(null);
     try {
       if (radioMode === "mpd" && selectedUrl) {
+        // Send command to MPD server
         await fetch(`${selectedUrl}/steuerung?command=${action}`, {
           method: "GET",
         });
@@ -255,7 +256,6 @@ export const PlayerControl: React.FC = () => {
         <div>
           <div className="player-url">URL: {selectedUrl}</div>
           <div className="player-stream">
-            Stream: {actStreamState}
             <p>{songData?.file || "Keine Station ausgewählt"}</p>
           </div>
         </div>
@@ -344,7 +344,12 @@ export const WebRadioPlayer: React.FC<{ stationUrl?: string }> = ({
       </div>
 
       <div className="volume-control">
-        <i className="material-icons">volume_down</i>
+        <i
+          className="material-icons"
+          onClick={() => setVolume(Math.max(volume - 10, 0))}
+        >
+          volume_down
+        </i>
         <input
           type="range"
           className="volume-slider"
@@ -355,8 +360,10 @@ export const WebRadioPlayer: React.FC<{ stationUrl?: string }> = ({
           step="1"
           aria-label="Lautstärke"
         />
-        <i className="material-icons">volume_up</i>
-        <span className="volume-value">{volume}</span>
+        {/* <div onClick={() => setVolume(Math.min(volume + 10, 100))}>
+          <i className="material-icons">volume_up</i>
+          <span className="volume-value">{volume}</span>
+        </div> */}
       </div>
 
       {currentUrl && (

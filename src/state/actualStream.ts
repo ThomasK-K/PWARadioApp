@@ -7,13 +7,30 @@ export const actualStreamState  = atom<string>({
   default: '', // Standardintervall in Sekunden
   effects: [
     ({ onSet, setSelf }) => {
-      // Lade gespeichertes Intervall beim Start
+      // Lade gespeicherten Stream 
       const stream = safeGetItem<string>("actualStream", '');
       setSelf(stream);
 
-      // Speichere Intervall bei Änderungen
+      // Speichere aktuelle Stream bei Änderungen
       onSet((stream) => {
         safeSetItem("actualStream", stream);
+      });
+    },
+  ],
+});
+
+export const messageState  = atom<string>({
+  key: "message",
+  default: '', 
+  effects: [
+    ({ onSet, setSelf }) => {
+      // Lade gespeichertes Intervall beim Start
+      const stream = safeGetItem<string>("message", '');
+      setSelf(stream);
+
+      // Speichere Intervall bei Änderungen
+      onSet((message) => {
+        safeSetItem("message", message);
       });
     },
   ],

@@ -11,6 +11,7 @@ import TrackList from "./TrackList";
 import { ConfirmModal } from "./ConfirmModal";
 // import { deletePlaylist } from "../utils/playlistUtils";
 import { playPlaylist } from "../utils/playStream";
+import { AddTracksModal } from "./PlaylistModal";
 
 interface PlaylistProps {
   playlists: PlaylistType[];
@@ -34,8 +35,15 @@ const Playlist: React.FC<PlaylistProps> = ({
   const [selectedTracks, setSelectedTracks] = useState<Track[]>([]);
   const [tracklist, setTracklist] = useState<Track[]>([]);
   const [confirmModalOpen, setConfirmModalOpen] = useState<boolean>(true);
+  const [addTracksModalOpen, setAddTracksModalOpen] = useState<boolean>(true);
   const [selectedPlaylistToDelete, setSelectedPlaylistToDelete] =
     useState<PlaylistType | null>(null);
+
+  const handleAddTracksToPlaylist = (tracks: Track[]) => {
+    // setSelectedTracks((prev) => [...prev, ...tracks]);
+    console.log("toggle:", selectedTracks);
+    setAddTracksModalOpen(true);
+  };
 
   const handleSuche = async () => {
     setDoSuche(true);
@@ -73,17 +81,13 @@ const Playlist: React.FC<PlaylistProps> = ({
 
     if (checked) {
       if (!track.file) return;
-      const url = track.file;
-      setSelectedTracks((prev) => [
-        ...prev,
-        { ...track, name: track.id ?? url, url },
-      ]);
+      setSelectedTracks((prev) => [...prev, track]);
+      // }
     } else {
       setSelectedTracks((prev) =>
         prev.filter((itm) => itm.file !== track.file),
       );
     }
-    console.log("toggle:", checked, selectedTracks);
   };
 
   const handleBackToStations = () => {
@@ -147,13 +151,15 @@ const Playlist: React.FC<PlaylistProps> = ({
           {"Suche!"}
         </button>
       </div>
-       <div className="pl-group">
-
+      <div className="pl-group">
         {/* Button to add selected tracks to playlist */}
 
         <ul className="searchresult-container">
           {selectedTracks.length > 0 && (
-            <button onClick={handleSuche} className="toPlaylist-button">
+            <button
+              onClick={() => handleAddTracksToPlaylist(selectedTracks)}
+              className="toPlaylist-button"
+            >
               {"Zu Playlist hinzufügen"}
             </button>
           )}
@@ -278,6 +284,13 @@ const Playlist: React.FC<PlaylistProps> = ({
           }}
         />
       ) : null}
+      {addTracksModalOpen && (
+        <AddTracksModal
+          open={addTracksModalOpen}
+          tracks={selectedTracks}
+          onClose={() => setAddTracksModalOpen(false)}
+        />
+      )}
     </div>
   );
 };
