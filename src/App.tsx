@@ -9,8 +9,6 @@ import Settings from "./components/Settings";
 import Playlist from "./components/PlayList";
 import { PlayerControl } from "./components/PlayerControl";
 import { fetchMPDPlaylists } from "../src/data/fetchMPDPlaylists";
-import { useRecoilState } from "recoil";
-import { selectedMpdUrlState } from "../src/state/mpdUrls";
 import { useLocalStorageCleanup } from "../src/utils/localStorageCleanup";
 import { safeGetItem, safeSetItem } from "./utils/storageUtils";
 import { MPDstatus } from "./utils/playStream";
@@ -18,12 +16,15 @@ import "./styles/UpdateNotification.css";
 
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
+import { useRecoilState } from "recoil";
+import { selectedMpdUrlState } from "../src/state/mpdUrls";
+import { messageState } from "./state/actualStream";
 
-type MessageType = {
-  type: "Error" | "Info" | "Warning";
-  name: string;
-  message: string;
-};
+// type MessageType = {
+//   type: "Error" | "Info" | "Warning";
+//   name: string;
+//   message: string;
+// };
 
 function App() {
   // Bereinige localStorage beim App-Start
@@ -33,7 +34,8 @@ function App() {
   const [isOnline, setIsOnline] = useState<boolean>(true);
   const [newVersionAvailable, setNewVersionAvailable] =
     useState<boolean>(false);
-  const [message, setMessage] = useState<MessageType | null>(null);
+  // const [message, setMessage] = useState<MessageType | null>(null);
+  const [message, setMessage] = useRecoilState(messageState);
 
   const [selectedUrl] = useRecoilState(selectedMpdUrlState);
   const [stations, setStations] = useState<PlaylistType[]>([]);
@@ -77,13 +79,14 @@ function App() {
       }
     };
     fetchStatus();
+    console.log("App fetchStatus called", message);
   }, []);
 
   useEffect(() => {
     console.log("App selectedUrl:", selectedUrl);
     if (!selectedUrl) {
       console.warn("Keine URL ausgewählt");
-      setMessage(null);
+      setMessage({ type: "Info", name: "", message: "" });
       setStations([]);
       setPlaylists([]);
     }
@@ -97,7 +100,7 @@ function App() {
         const apiUrl = `${selectedUrl}/getPlaylistsByType?type=m3u`;
         const response = await fetchMPDPlaylists(apiUrl);
         setStations(response);
-        setMessage(null);
+        setMessage({ type: "Info", name: "", message: "" });
       } catch (e) {
         console.error("Fehler beim Laden der Stationen:", e);
         setStations([]);
@@ -120,7 +123,7 @@ function App() {
         console.log("Versuche Playlists zu laden von:", apiUrl);
         const response = await fetchMPDPlaylists(apiUrl);
         setPlaylists(response);
-        setMessage(null);
+        setMessage({ type: "Info", name: "", message: "" });
       } catch (e) {
         setMessage({
           type: "Error",
@@ -172,7 +175,7 @@ function App() {
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
       window.removeEventListener("sw-update-available", handleUpdateAvailable);
-      setMessage(null);
+      setMessage({ type: "Info", name: "", message: "" });
 
       mediaQuery.removeEventListener("change", handleThemeChange);
     };
@@ -198,40 +201,49 @@ function App() {
       aria-label="Anwendungsnachrichten"
       aria-live="polite"
     >
-      {message !== null && (
-        message?.type === "Error" && (  
-        <div
-          className="status-message status-error"
-          onClick={() => setMessage(null)}
-        >
-          <div>
-            <strong>{message?.name}</strong>
-            <p>{message?.message}</p>
-          </div>
-        </div>)
-        ||
-        message?.type === "Warning" && (
-        <div
-          className="status-message status-warning"
-          onClick={() => setMessage(null)}
-        >
-          <div>
-            <strong>{message?.name}</strong>
-            <p>{message?.message}</p>
-          </div>
-        </div>)||
-        message?.type === "Info" && (
-        <div
-          className="status-message status-info"
-          onClick={() => setMessage(null)}
-        >
-          <div>
-            <strong>{message?.name}</strong>
-            <p>{message?.message}</p>
-          </div>
-        </div>)
-        || true // Fallback to avoid rendering nothing if message type doesn't match any known type
-      )}
+      {
+        message !== null &&
+          ((message.type === "Error" &&  (
+            <div
+              className="status-message status-error"
+              onClick={() =>
+                setMessage({ type: "", name: "", message: "" })
+              }
+            >
+              <div>
+                <strong>{message?.name}</strong>
+                <p>{message?.message}</p>
+              </div>
+            </div>
+          )) ||
+            (message.type === "Warning" &&(
+              <div
+                className="status-message status-warning"
+                onClick={() =>
+                  setMessage({ type: "", name: "", message: "" })
+                }
+              >
+                <div>
+                  <strong>{message?.name}</strong>
+                  <p>{message?.message}</p>
+                </div>
+              </div>
+            )) ||
+            (message.type === "Info" && message.message && (
+              <div
+                className="status-message status-info"
+                onClick={() =>
+                  setMessage({ type: "", name: "", message: "" })
+                }
+              >
+                <div>
+                  <strong>{message?.name}</strong>
+                  <p>{message?.message}</p>
+                </div>
+              </div>
+            )) ||
+            true) // Fallback to avoid rendering nothing if message type doesn't match any known type
+      }
       {!selectedUrl && (
         <div className="status-message status-warning">
           <div>
@@ -301,8 +313,7 @@ function App() {
       label: "Setup",
       content: <Settings />,
     },
-  
-  ]
+  ];
 
   return (
     <div className="app-container">
@@ -313,6 +324,14 @@ function App() {
         </div>
       </header>
       {MessageHandling}
+      {message && message.type === "Info" && (
+        <div className="status-message status-warning">
+          <p>{message.message}</p>
+          <div>
+            <strong>{message.name}</strong>
+          </div>
+        </div>
+      )}
       <TabContainer
         tabs={tabs}
         defaultTab={activeTabId}

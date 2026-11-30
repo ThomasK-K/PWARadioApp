@@ -6,7 +6,7 @@ import { useRecoilState } from "recoil";
 import { selectedMpdUrlState } from "../state/mpdUrls";
 // import { radioModeState } from "../state/radioMode";
 import { playPlaylist, playStream } from "../utils/playStream";
-import { actualStreamState } from "../state/actualStream";
+import { actualStreamState,messageState } from "../state/actualStream";
 
 
 interface StreamListProps {
@@ -29,6 +29,7 @@ export const StreamList: React.FC<StreamListProps> = ({
   const [error, setError] = useState<string | null>(null);
   const { isPlaying, currentUrl } = useAudioPlayer();
   const [, setActualStream] = useRecoilState(actualStreamState);
+  const [, setMessage] = useRecoilState(messageState);
 
   useEffect(() => {
     if (!station?.name || !selectedUrl) return;
@@ -72,6 +73,7 @@ export const StreamList: React.FC<StreamListProps> = ({
     try {
       if (!stream) return;
       setActualStream(stream.name);
+      setMessage({ type: "Warning", name: stream.name, message: "Sender wird abgespielt" });
       await playStream(stream,"mpd", selectedUrl);
     } catch (error) {
       console.error("Error handling play press:", error);

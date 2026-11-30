@@ -1,6 +1,12 @@
 import { atom } from "recoil";
 import { safeGetItem, safeSetItem } from "../utils/storageUtils";
 
+export interface messageType {
+  type: "Error" | "Warning" | "Info" | "";
+  name: string;
+  message: string;
+}
+  
 // Atom für das Songupdate-Intervall
 export const actualStreamState  = atom<string>({
   key: "actualStream",
@@ -19,18 +25,18 @@ export const actualStreamState  = atom<string>({
   ],
 });
 
-export const messageState  = atom<string>({
+export const messageState  = atom<messageType>({
   key: "message",
-  default: '', 
+  default: { type: "", name: "", message: "" }, 
   effects: [
     ({ onSet, setSelf }) => {
       // Lade gespeichertes Intervall beim Start
-      const stream = safeGetItem<string>("message", '');
-      setSelf(stream);
+      const mes = safeGetItem<messageType>("message", { type: "", name: "", message: "" }  );
+      setSelf(mes);
 
-      // Speichere Intervall bei Änderungen
-      onSet((message) => {
-        safeSetItem("message", message);
+      // Speichere bei Änderungen
+      onSet((newValue) => {
+        safeSetItem("message", newValue);
       });
     },
   ],
