@@ -1,7 +1,7 @@
 //
 // errorBoundary.tsx
 import { Component, type ErrorInfo, type ReactNode } from 'react';
-import '../styles/ErrorBoundary.css';
+import '../../styles/ErrorBoundary.css';
 
 interface Props {
   children: ReactNode;

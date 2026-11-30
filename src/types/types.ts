@@ -2,6 +2,7 @@ export interface RadioStream {
   id?: string; // Optional ID for the stream
   name: string;
   url: string;
+  artists?: Artist[];
 }
 interface Artist {
   name: string;
@@ -29,7 +30,7 @@ export interface TrackPlaylist {
 export interface Playlist {
   id?: string;
   name: string;
-  url: string;
+  uri: string;
   imageUrl?: string; // Optional Bild-URL für die Station
 }
 

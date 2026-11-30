@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.tsx";
 import { RecoilRoot } from "recoil";
-import ErrorBoundary from "./components/ErrorBoundary";
+import ErrorBoundary from "./components/partials/ErrorBoundary.tsx";
 import { cleanupInvalidStorageItems } from "./utils/storageUtils";
 import { setupUpdateFlow } from "./service-worker/updateFlow";
 

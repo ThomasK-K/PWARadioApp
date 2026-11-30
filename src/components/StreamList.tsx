@@ -51,6 +51,7 @@ export const StreamList: React.FC<StreamListProps> = ({
               name:
                 track.name || track.title || track.file || `Track ${index + 1}`,
               url: track.uri || track.file || track.url || "",
+              artists: track.artists || [],
             }))
           : [];
 
@@ -120,6 +121,7 @@ export const StreamList: React.FC<StreamListProps> = ({
                 >
                   <div className="stream-info">
                     <div className="stream-name">{stream.name}</div>
+                    <div className="stream-name">{stream.artists?.[0]?.name}</div>
                   </div>
                   <div className="play-button">
                     {isLoading && currentUrl === stream.url ? (

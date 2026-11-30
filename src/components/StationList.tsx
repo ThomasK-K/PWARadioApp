@@ -4,7 +4,7 @@ import type { Playlist, RadioStation } from "../types/types";
 import { createPlaylist, deletePlaylist } from "../utils/playlistUtils";
 import { useRecoilState } from "recoil";
 import { selectedMpdUrlState } from "../state/mpdUrls";
-import { ConfirmModal } from "./ConfirmModal";
+import { ConfirmModal } from "./partials/ConfirmModal";
 
 
 interface StationProps {

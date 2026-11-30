@@ -8,10 +8,9 @@ import type {
   Track,
 } from "../types/types";
 import TrackList from "./TrackList";
-import { ConfirmModal } from "./ConfirmModal";
-// import { deletePlaylist } from "../utils/playlistUtils";
+import { ConfirmModal } from "./partials/ConfirmModal";
 import { playPlaylist } from "../utils/playStream";
-import { AddTracksModal } from "./PlaylistModal";
+import { AddTracksModal } from "./partials/PlaylistModal";
 
 interface PlaylistProps {
   playlists: PlaylistType[];
@@ -35,7 +34,7 @@ const Playlist: React.FC<PlaylistProps> = ({
   const [selectedTracks, setSelectedTracks] = useState<Track[]>([]);
   const [tracklist, setTracklist] = useState<Track[]>([]);
   const [confirmModalOpen, setConfirmModalOpen] = useState<boolean>(true);
-  const [addTracksModalOpen, setAddTracksModalOpen] = useState<boolean>(true);
+  const [addTracksModalOpen, setAddTracksModalOpen] = useState<boolean>(false);
   const [selectedPlaylistToDelete, setSelectedPlaylistToDelete] =
     useState<PlaylistType | null>(null);
 

@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
-import type { Track, Playlist } from "../types/types";
-import { getPlaylists, addTracksToPlaylist } from "../utils/playlistUtils";
+import type { Track, Playlist } from "../../types/types";
+import { getPlaylists, addTracksToPlaylist } from "../../utils/playlistUtils";
 import { useRecoilState } from "recoil";
-import { selectedMpdUrlState } from "../state/mpdUrls";
+import { selectedMpdUrlState } from "../../state/mpdUrls";
 
 interface ConfirmModalProps {
   open: boolean;
@@ -37,15 +37,18 @@ export const AddTracksModal = React.memo<ConfirmModalProps>(
     const handleSelectedPlaylist = (playlist: Playlist | null) => {
       console.log("Selected playlist: ", playlist);
       setSelectedPlaylist(playlist);
-    };  
-
+    };
 
     const addTracks2Playlist = async () => {
-      await Promise.all(tracks.map((track) => addTracksToPlaylist(
-        selectedUrl,
-        selectedPlaylist?.url || "",
-        track?.file|| ""
-      ))); 
+      await Promise.all(
+        tracks.map((track) =>
+          addTracksToPlaylist(
+            selectedUrl,
+            selectedPlaylist?.uri || "",
+            track?.file || "",
+          ),
+        ),
+      );
       onClose(true);
     };
     if (!open) return null;
@@ -75,24 +78,33 @@ export const AddTracksModal = React.memo<ConfirmModalProps>(
               <label className="settings-label">Playlist:</label>
               <div className="settings-dropdown">
                 <select
-                  value={selectedPlaylist?.id || ""}
-                  onChange={(e) =>
-                    handleSelectedPlaylist(playlists.find(p => p.id === e.target.value) || null)
-                  }
                   className="settings-select"
+                  value={selectedPlaylist?.name || ""}
+                  onChange={(e) =>
+                    handleSelectedPlaylist(
+                      playlists[e.target.value as unknown as number] || null,
+                    )
+                  }
                 >
-                  {playlists.map((playlist) => (
-                    <option key={playlist.id} value={playlist.id}>
+                  <option value="">Bitte Playlist auswählen</option>
+                  {playlists.map((playlist, index) => (
+                    <option key={index} value={index}>
                       {playlist.name}
                     </option>
                   ))}
                 </select>
+
               </div>
+                {selectedPlaylist && (
+                  <p className="mt-3">
+                    Ausgewählt: <strong>{selectedPlaylist.name}</strong>
+                  </p>
+                )}
             </div>
 
             <div className="modal-body">
               <p className="mb-0">
-                Möchten Sie die ausgewählten Tracks zur Playlist hinzufügen?
+                Ausgewählte Tracks zur Playlist hinzufügen?
               </p>
             </div>
 

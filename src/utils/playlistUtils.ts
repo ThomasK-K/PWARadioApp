@@ -61,7 +61,7 @@ export const addTracksToPlaylist = async (
   trackUri: string,
 ): Promise<Response | undefined> => {
   try {
-    return await fetch(`${selectedUrl}/addtrackstoplaylist?playlisturi=${encodeURIComponent(playlistUri)}&trackuris=${encodeURIComponent(trackUri)}`);
+    return await fetch(`${selectedUrl}/addtracktoplaylist?playlisturi=${encodeURIComponent(playlistUri)}&trackuri=${encodeURIComponent(trackUri)}`);
   } catch (error) {
     console.log("Error handling adding tracks to playlist: ", error);
   }

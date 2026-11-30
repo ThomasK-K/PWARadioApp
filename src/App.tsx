@@ -282,7 +282,7 @@ function App() {
     },
     {
       id: "favorites",
-      label: "Favoriten",
+      label: "Fav",
       content: (
         <FavoriteStations
           favoriteStreams={favoriteStreams}
@@ -298,10 +298,11 @@ function App() {
 
     {
       id: "settings",
-      label: "Einstellungen",
+      label: "Setup",
       content: <Settings />,
     },
-  ];
+  
+  ]
 
   return (
     <div className="app-container">
