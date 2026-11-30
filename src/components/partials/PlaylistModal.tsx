@@ -7,7 +7,7 @@ import { selectedMpdUrlState } from "../../state/mpdUrls";
 interface ConfirmModalProps {
   open: boolean;
   tracks: Track[];
-  onClose: (confirmed: boolean) => void;
+  onClose: () => void;
 }
 export const AddTracksModal = React.memo<ConfirmModalProps>(
   ({ open, tracks, onClose }) => {
@@ -20,7 +20,7 @@ export const AddTracksModal = React.memo<ConfirmModalProps>(
     useEffect(() => {
       const handleKeyDown = (event: KeyboardEvent) => {
         if (event.key === "Escape") {
-          onClose(false);
+          onClose();
         }
       };
       if (open) {
@@ -49,8 +49,9 @@ export const AddTracksModal = React.memo<ConfirmModalProps>(
             track?.file || "",
           ),
         ),
-      );
-      onClose(true);
+      )
+
+      onClose();
     };
     if (!open) return null;
     return (
@@ -58,7 +59,7 @@ export const AddTracksModal = React.memo<ConfirmModalProps>(
         className="modal d-block"
         tabIndex={-1}
         style={{ background: "rgba(0,0,0,0.7)" }}
-        onClick={() => onClose(false)}
+        onClick={() => onClose()}
       >
         <div
           className="modal-dialog modal-dialog-centered"
@@ -71,7 +72,7 @@ export const AddTracksModal = React.memo<ConfirmModalProps>(
                 type="button"
                 className="btn-close"
                 aria-label="Schließen"
-                onClick={() => onClose(false)}
+                onClick={() => onClose( )}
               />
             </div>
 
@@ -108,7 +109,7 @@ export const AddTracksModal = React.memo<ConfirmModalProps>(
               <button
                 type="button"
                 className="btn btn-secondary"
-                onClick={() => onClose(false)}
+                onClick={() => onClose()}
               >
                 Nein
               </button>

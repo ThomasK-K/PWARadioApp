@@ -36,11 +36,9 @@ export const Tracklist: React.FC<TracklistProps> = ({
       try {
         const apiUrl = `${selectedUrl}/playlistcontent?name=${encodeURIComponent(selectedplaylist.name)}`;
         const response = await fetch(apiUrl);
-
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`);
         }
-
         const data = await response.json();
         const parsedTracks = Array.isArray(data?.data)
           ? data.data.map((track: any, index: number) => ({
@@ -51,7 +49,6 @@ export const Tracklist: React.FC<TracklistProps> = ({
               artists: track.artists || [],
             }))
           : [];
-
         setTracks(parsedTracks);
       } catch (e) {
         console.error("Error loading tracks:", e);
@@ -61,7 +58,6 @@ export const Tracklist: React.FC<TracklistProps> = ({
         setIsLoading(false);
       }
     };
-
     loadTracks();
   }, [selectedplaylist?.name, selectedUrl]);
 

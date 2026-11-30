@@ -38,6 +38,12 @@ const Playlist: React.FC<PlaylistProps> = ({
   const [selectedPlaylistToDelete, setSelectedPlaylistToDelete] =
     useState<PlaylistType | null>(null);
 
+
+    const addTracksModalClose = () => {
+      setAddTracksModalOpen(false);
+      setSelectedTracks([]);
+    };
+
   const handleAddTracksToPlaylist = (tracks: Track[]) => {
     // setSelectedTracks((prev) => [...prev, ...tracks]);
     console.log("toggle:", selectedTracks);
@@ -54,6 +60,8 @@ const Playlist: React.FC<PlaylistProps> = ({
         apiUrl = `${selectedUrl}/searchbyalbum?${queryCategory}=${value}`;
       } else if (queryCategory === "title") {
         apiUrl = `${selectedUrl}/searchbytitle?${queryCategory}=${value}`;
+      } else if (queryCategory === "artist") {
+        apiUrl = `${selectedUrl}/searchbyartist?name=${value}`;
       } else {
         apiUrl = `${selectedUrl}/search?${queryCategory}=${value}`;
       }
@@ -103,11 +111,9 @@ const Playlist: React.FC<PlaylistProps> = ({
 
   const handleDeletePlaylist = async () => {
     if (!selectedPlaylistToDelete) return;
-    console.log("Deleting playlist:", selectedPlaylistToDelete.url);
-    // await deletePlaylist(selectedUrl, selectedPlaylistToDelete.url);
     setConfirmModalOpen(false);
-    // onDeletePlaylist(selectedPlaylistToDelete);
   };
+
   const onPlaylistToDelete = async (playlist: PlaylistType) => {
     setSelectedPlaylistToDelete(playlist);
     setConfirmModalOpen(true);
@@ -287,7 +293,8 @@ const Playlist: React.FC<PlaylistProps> = ({
         <AddTracksModal
           open={addTracksModalOpen}
           tracks={selectedTracks}
-          onClose={() => setAddTracksModalOpen(false)}
+          // onClose={() => setAddTracksModalOpen(false)}
+          onClose={() => addTracksModalClose()}
         />
       )}
     </div>
