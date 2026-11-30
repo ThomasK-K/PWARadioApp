@@ -34,9 +34,10 @@ export const AddTracksModal = React.memo<ConfirmModalProps>(
       return () => window.removeEventListener("keydown", handleKeyDown);
     }, [open, onClose]);
 
-    const handleSelectedPlaylist = (playlist: Playlist | null) => {
-      console.log("Selected playlist: ", playlist);
-      setSelectedPlaylist(playlist);
+    const handleSelectedPlaylist = (name: string | null) => {
+      console.log("Selected playlist: ", name);
+      const selected = playlists.find((p) => p.name === name);
+      setSelectedPlaylist(selected ?? null);
     };
 
     const addTracks2Playlist = async () => {
@@ -82,24 +83,19 @@ export const AddTracksModal = React.memo<ConfirmModalProps>(
                   value={selectedPlaylist?.name || ""}
                   onChange={(e) =>
                     handleSelectedPlaylist(
-                      playlists[e.target.value as unknown as number] || null,
+                      e.target.value
                     )
                   }
                 >
                   <option value="">Bitte Playlist auswählen</option>
                   {playlists.map((playlist, index) => (
-                    <option key={index} value={index}>
+                    <option key={index} value={playlist.name}>
                       {playlist.name}
                     </option>
                   ))}
                 </select>
-
               </div>
-                {selectedPlaylist && (
-                  <p className="mt-3">
-                    Ausgewählt: <strong>{selectedPlaylist.name}</strong>
-                  </p>
-                )}
+              
             </div>
 
             <div className="modal-body">
