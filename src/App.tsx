@@ -50,12 +50,12 @@ function App() {
         ? favoriteStreams.filter((s) => s.name !== stream.name)
         : [...favoriteStreams, stream],
     );
-    safeSetItem(
-      "favoriteStreams",
-      filterByName(favoriteStreams, stream.name).length > 0
-        ? favoriteStreams.filter((s) => s.name !== stream.name)
-        : [...favoriteStreams, stream],
-    );
+    // safeSetItem(
+    //   "favoriteStreams",
+    //   filterByName(favoriteStreams, stream.name).length > 0
+    //     ? favoriteStreams.filter((s) => s.name !== stream.name)
+    //     : [...favoriteStreams, stream],
+    // );
   };
 
   useEffect(() => {

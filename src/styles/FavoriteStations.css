@@ -44,10 +44,10 @@
 
 .favorite-tile-image,
 .favorite-tile-placeholder {
-  width: 60px;
-  height: 60px;
-  flex: 0 0 60px;
-  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  flex: 0 0 40px;
+  border-radius: 100%;
   object-fit: cover;
 }
 
@@ -63,7 +63,14 @@
 .favorite-tile-name {
   max-width: 100%;
   overflow-wrap: anywhere;
-  font-weight: 600;
+  font-weight: 800;
+  font-size: .75rem;
+}
+.favorite-tile-artist {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-weight: 400;
+  font-size: .75rem;
 }
 
 .favorite-tile-remove {

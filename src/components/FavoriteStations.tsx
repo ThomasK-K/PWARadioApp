@@ -48,14 +48,15 @@ const FavoriteStreams: React.FC<FavoriteStreamsProps> = ({
               type="button"
               onClick={() => handlePlayPress(stream)}
             >
-              {/^https?:\/\//.test(stream.url) ? (
-                <img src={stream.url} alt="" className="favorite-tile-image" />
-              ) : (
+              {
                 <span className="favorite-tile-placeholder" aria-hidden="true">
                   {stream.name.charAt(0).toUpperCase()}
                 </span>
-              )}
+              }
               <span className="favorite-tile-name">{stream.name}</span>
+              {stream.artists && (
+                <span className="favorite-tile-artist">{stream.artists[0].name}</span>
+              ) }
             </button>
             <button
               className="favorite-tile-remove"

@@ -4,7 +4,6 @@ import type { RadioStation, RadioStream } from "../types/types";
 import { useAudioPlayer } from "../hooks/useAudioPlayer";
 import { useRecoilState } from "recoil";
 import { selectedMpdUrlState } from "../state/mpdUrls";
-// import { radioModeState } from "../state/radioMode";
 import { playPlaylist, playStream } from "../utils/playStream";
 import { actualStreamState, messageState } from "../state/actualStream";
 
@@ -23,13 +22,13 @@ export const StreamList: React.FC<StreamListProps> = ({
 }) => {
   const [streams, setStreams] = useState<RadioStream[]>([]);
   const [selectedUrl] = useRecoilState(selectedMpdUrlState);
-  // const [radioMode] = useRecoilState(radioModeState);
   const [isLoading, setIsLoading] = useState(false);
   const { isPlaying, currentUrl } = useAudioPlayer();
   const [, setActualStream] = useRecoilState(actualStreamState);
   const [, setMessage] = useRecoilState(messageState);
 
-  useEffect(() => {
+  useEffect(() => {  const [isLoading, setIsLoading] = useState(false);
+
     if (!station?.name || !selectedUrl) return;
 
     const loadStreams = async () => {
@@ -78,7 +77,7 @@ export const StreamList: React.FC<StreamListProps> = ({
       setMessage({
         type: "Warning",
         name: stream.name,
-        message: "Sender wird abgespielt",
+        message: "... wird abgespielt",
       });
       await playStream(stream, "mpd", selectedUrl);
     } catch (error) {
@@ -86,7 +85,7 @@ export const StreamList: React.FC<StreamListProps> = ({
       setMessage({
         type: "Error",
         name: "PlayStreamError",
-        message: `Fehler beim Abspielen des Streams ${stream?.name}.`,
+        message: `Fehler beim Abspielen des Streams ${stream?.url}.`,
       });
     }
   };
