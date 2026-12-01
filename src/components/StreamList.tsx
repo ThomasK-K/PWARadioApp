@@ -78,6 +78,11 @@ export const StreamList: React.FC<StreamListProps> = ({
     loadStreams();
   }, [station?.name, selectedUrl, setMessage]);
 
+  const handleDeleteStream = (stream: RadioStream) => {
+    console.log(`Deleting stream: ${stream.name}`);
+    setStreams((prevStreams) => prevStreams.filter((s) => s.id !== stream.id));
+  };
+
   const handlePlayPress = async (stream: RadioStream | undefined) => {
     try {
       if (!stream) return;
@@ -133,36 +138,41 @@ export const StreamList: React.FC<StreamListProps> = ({
 
             return (
               <li key={stream.name} className="stream-item">
-                <button
-                  className={`stream-button ${
-                    isCurrentlyPlaying ? "playing" : ""
-                  }`}
-                  onClick={() => handlePlayPress(stream)}
-                  disabled={isLoading}
-                >
-                  <div className="stream-info">
-                    <div className="stream-name">{stream.name}</div>
-                    <div className="stream-name">
-                      {stream.artists?.[0]?.name}
-                    </div>
-                  </div>
-                  <div className="play-button">
-                    {isLoading && currentUrl === stream.url ? (
-                      <span className="material-icons">radio</span>
-                    ) : (
-                      <span className="material-icons">
-                        {isCurrentlyPlaying ? "pause" : "play_arrow"}
-                      </span>
-                    )}
-                  </div>
-                </button>
-                <button
-                    onClick={() => { return null; }}
-                    className="action-button delete"
-                    aria-label="URL löschen"
+                <div className="station-content">
+                  <div
+                    className={`stream-button ${
+                      isCurrentlyPlaying ? "playing" : ""
+                    }`}
+                    // disabled={isLoading}
                   >
-                    🗑️
-                  </button>
+                    <div className="stream-info">
+                      <div className="stream-name">{stream.name}</div>
+                      <div className="stream-name">
+                        {stream.artists?.[0]?.name}
+                      </div>
+                    </div>
+                    <div className="play-button"
+                     onClick={() => handlePlayPress(stream)}
+                    >
+                      {isLoading && currentUrl === stream.url ? (
+                        <span className="material-icons">radio</span>
+                      ) : (
+                        <span className="material-icons">
+                          {isCurrentlyPlaying ? "pause" : "play_arrow"}
+                        </span>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => {
+                        handleDeleteStream(stream);
+                      }}
+                      className="action-button delete"
+                      aria-label="URL löschen"
+                    >
+                      🗑️
+                    </button>
+                  </div>
+                </div>
                 <button
                   className="favorite-toggle"
                   type="button"

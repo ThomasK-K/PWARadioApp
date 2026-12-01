@@ -30,8 +30,7 @@ export const StationList: React.FC<StationProps> = ({
   const [selectedUrl] = useRecoilState(selectedMpdUrlState);
 
   const handleDeleteStation = async (station: Playlist) => {
-    console.log("Deleting station:", station.url);
-    await deletePlaylist(selectedUrl, station.url);
+    await deletePlaylist(selectedUrl, station.uri);
     setConfirmModalOpen(false);
     onStationDelete(station);
   };
@@ -143,7 +142,7 @@ export const StationList: React.FC<StationProps> = ({
                 <div className="station-content">
                   <div
                     className="station-logo-container"
-                    onClick={() => onStationSelect(station)}
+                    onClick={() => onStationSelect({ ...station, url: station.uri })}
                   >
                     {station.imageUrl ? (
                       <img
@@ -157,7 +156,7 @@ export const StationList: React.FC<StationProps> = ({
                   </div>
                   <div
                     className="station-name"
-                    onClick={() => onStationSelect(station)}
+                    onClick={() => onStationSelect({ ...station, url: station.uri })}
                   >
                     {station.name}
                   </div>

@@ -6,7 +6,6 @@ import { playStream } from "../utils/playStream";
 import { useRecoilState } from "recoil";
 import { selectedMpdUrlState } from "../state/mpdUrls";
 import { actualStreamState } from "../state/actualStream";
-import { safeSetItem } from "../utils/storageUtils";
 
 interface FavoriteStreamsProps {
   favoriteStreams: RadioStream[];

@@ -44,7 +44,7 @@ const TdPlaylist: React.FC<TPlaylistProps> = ({
       setSelectedTracks([]);
     };
 
-  const handleAddTracksToPlaylist = (tracks: Track[]) => {
+  const handleAddTracksToPlaylist = () => {
     // setSelectedTracks((prev) => [...prev, ...tracks]);
     // console.log("toggle:", selectedTracks);
     setAddTracksModalOpen(true);
@@ -72,7 +72,7 @@ const TdPlaylist: React.FC<TPlaylistProps> = ({
       const resp = await response.json();
       // add to playlist
       const tracks = resp.data as Track[];
-      console.log("suche ...", value, queryCategory, tracks);
+      // console.log("suche ...", value, queryCategory, tracks);
       setTracklist((prev) => [...prev, ...tracks]);
     }
   };
@@ -161,7 +161,7 @@ const TdPlaylist: React.FC<TPlaylistProps> = ({
 
         <ul className="searchresult-container">
             <button
-              onClick={() => handleAddTracksToPlaylist(selectedTracks)}
+              onClick={() => handleAddTracksToPlaylist()}
               className="toPlaylist-button"
             >
               {"Zu Playlist hinzufügen"}
