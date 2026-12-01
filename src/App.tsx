@@ -10,7 +10,7 @@ import Playlist from "./components/PlayList";
 import { PlayerControl } from "./components/PlayerControl";
 import { fetchMPDPlaylists } from "../src/data/fetchMPDPlaylists";
 import { useLocalStorageCleanup } from "../src/utils/localStorageCleanup";
-import { safeGetItem, safeSetItem } from "./utils/storageUtils";
+import { safeGetItem,  } from "./utils/storageUtils";
 import { MPDstatus } from "./utils/playStream";
 import "./styles/UpdateNotification.css";
 
@@ -50,12 +50,6 @@ function App() {
         ? favoriteStreams.filter((s) => s.name !== stream.name)
         : [...favoriteStreams, stream],
     );
-    // safeSetItem(
-    //   "favoriteStreams",
-    //   filterByName(favoriteStreams, stream.name).length > 0
-    //     ? favoriteStreams.filter((s) => s.name !== stream.name)
-    //     : [...favoriteStreams, stream],
-    // );
   };
 
   useEffect(() => {
@@ -275,7 +269,7 @@ function App() {
     },
     {
       id: "sender",
-      label: "Sender",
+      label: "Playlists",
       content: (
         <SenderList
           stations={stations}
