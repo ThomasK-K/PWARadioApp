@@ -6,14 +6,14 @@ import { useAudioPlayer } from "../hooks/useAudioPlayer";
 import { radioModeState } from "../state/radioMode";
 import { playStream, playPlaylist } from "../utils/playStream";
 
-interface TracklistProps {
+interface TdTrackListProps {
   selectedplaylist: Playlist;
   onBack: () => void;
   favoriteStreams: RadioStream[];
   onToggleFavorite: (stream: RadioStream) => void;
 }
 
-export const Tracklist: React.FC<TracklistProps> = ({
+export const TdTrackList: React.FC<TdTrackListProps> = ({
   selectedplaylist,
   onBack,
   favoriteStreams,
@@ -98,13 +98,6 @@ export const Tracklist: React.FC<TracklistProps> = ({
         <div className="loading-indicator">Lade Streams...</div>
       ) : (
         <div>
-          {/* <button
-            className="stream-button"
-            onClick={() => handleSearch()}
-            disabled={isLoading}
-          >
-            Suche
-          </button> */}
           <ul className="tracklist">
             {tracks.map((track) => {
               const isCurrentlyPlaying = currentUrl === track.url && isPlaying;
@@ -167,4 +160,4 @@ export const Tracklist: React.FC<TracklistProps> = ({
   );
 };
 
-export default Tracklist;
+export default TdTrackList;

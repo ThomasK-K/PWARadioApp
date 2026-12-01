@@ -7,18 +7,18 @@ import type {
   RadioStream,
   Track,
 } from "../types/types";
-import TrackList from "./TrackList";
+import { TdTrackList } from "./TdTrackList";
 import { ConfirmModal } from "./partials/ConfirmModal";
 import { playPlaylist } from "../utils/playStream";
 import { AddTracksModal } from "./partials/PlaylistModal";
 
-interface PlaylistProps {
+interface TPlaylistProps {
   playlists: PlaylistType[];
   favoriteStreams: RadioStream[];
   onToggleFavorite: (stream: RadioStream) => void;
 }
 
-const Playlist: React.FC<PlaylistProps> = ({
+const TdPlaylist: React.FC<TPlaylistProps> = ({
   playlists,
   favoriteStreams,
   onToggleFavorite,
@@ -46,7 +46,7 @@ const Playlist: React.FC<PlaylistProps> = ({
 
   const handleAddTracksToPlaylist = (tracks: Track[]) => {
     // setSelectedTracks((prev) => [...prev, ...tracks]);
-    console.log("toggle:", selectedTracks);
+    // console.log("toggle:", selectedTracks);
     setAddTracksModalOpen(true);
   };
 
@@ -160,14 +160,13 @@ const Playlist: React.FC<PlaylistProps> = ({
         {/* Button to add selected tracks to playlist */}
 
         <ul className="searchresult-container">
-          {selectedTracks.length > 0 && (
             <button
               onClick={() => handleAddTracksToPlaylist(selectedTracks)}
               className="toPlaylist-button"
             >
               {"Zu Playlist hinzufügen"}
             </button>
-          )}
+          
           <li>
             <div className="searchresult-row">
               <div className="checkbox-column">
@@ -227,7 +226,7 @@ const Playlist: React.FC<PlaylistProps> = ({
       {doSuche ? (
         sucheItem
       ) : selectedPlaylist ? (
-        <TrackList
+        <TdTrackList
           selectedplaylist={selectedPlaylist}
           onBack={handleBackToStations}
           favoriteStreams={favoriteStreams}
@@ -301,4 +300,4 @@ const Playlist: React.FC<PlaylistProps> = ({
   );
 };
 
-export default Playlist;
+export default TdPlaylist;

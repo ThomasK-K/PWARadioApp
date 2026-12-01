@@ -14,6 +14,15 @@ interface StreamListProps {
   onToggleFavorite: (stream: RadioStream) => void;
 }
 
+interface PlaylistContentTrack {
+  name?: string;
+  title?: string;
+  file?: string;
+  uri?: string;
+  url?: string;
+  artists?: RadioStream["artists"];
+}
+
 export const StreamList: React.FC<StreamListProps> = ({
   station,
   onBack,
@@ -27,8 +36,7 @@ export const StreamList: React.FC<StreamListProps> = ({
   const [, setActualStream] = useRecoilState(actualStreamState);
   const [, setMessage] = useRecoilState(messageState);
 
-  useEffect(() => {  const [isLoading, setIsLoading] = useState(false);
-
+  useEffect(() => {
     if (!station?.name || !selectedUrl) return;
 
     const loadStreams = async () => {
@@ -41,9 +49,9 @@ export const StreamList: React.FC<StreamListProps> = ({
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`);
         }
-        const data = await response.json();
+        const data: { data?: PlaylistContentTrack[] } = await response.json();
         const parsedTracks = Array.isArray(data?.data)
-          ? data.data.map((track: any, index: number) => ({
+          ? data.data.map((track, index) => ({
               id: String(index + 1),
               name:
                 track.name || track.title || track.file || `Track ${index + 1}`,
@@ -68,7 +76,7 @@ export const StreamList: React.FC<StreamListProps> = ({
     };
 
     loadStreams();
-  }, [station?.name, selectedUrl]);
+  }, [station?.name, selectedUrl, setMessage]);
 
   const handlePlayPress = async (stream: RadioStream | undefined) => {
     try {
@@ -80,8 +88,7 @@ export const StreamList: React.FC<StreamListProps> = ({
         message: "... wird abgespielt",
       });
       await playStream(stream, "mpd", selectedUrl);
-    } catch (error) {
-      // console.error("Error handling play press:", error);
+    } catch {
       setMessage({
         type: "Error",
         name: "PlayStreamError",
@@ -93,13 +100,12 @@ export const StreamList: React.FC<StreamListProps> = ({
     try {
       if (!station?.name) return;
       await playPlaylist(station.name, selectedUrl);
-    } catch (error) {
+    } catch {
       setMessage({
         type: "Error",
         name: "PlayPlaylistError",
         message: `Fehler beim Abspielen der Playlist ${station?.name}.`,
       });
-      // console.error("Error handling play playlist:", error);
     }
   };
 
@@ -150,6 +156,13 @@ export const StreamList: React.FC<StreamListProps> = ({
                     )}
                   </div>
                 </button>
+                <button
+                    onClick={() => { return null; }}
+                    className="action-button delete"
+                    aria-label="URL löschen"
+                  >
+                    🗑️
+                  </button>
                 <button
                   className="favorite-toggle"
                   type="button"

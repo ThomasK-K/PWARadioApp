@@ -6,7 +6,7 @@ import TabContainer from "./components/TabContainer";
 import SenderList from "./components/SenderList";
 import FavoriteStations from "./components/FavoriteStations";
 import Settings from "./components/Settings";
-import Playlist from "./components/PlayList";
+import TdPlaylist from "./components/TdPlayList";
 import { PlayerControl } from "./components/PlayerControl";
 import { fetchMPDPlaylists } from "../src/data/fetchMPDPlaylists";
 import { useLocalStorageCleanup } from "../src/utils/localStorageCleanup";
@@ -260,7 +260,7 @@ function App() {
       id: "tidal",
       label: "Tidal",
       content: (
-        <Playlist
+        <TdPlaylist
           playlists={playlists}
           favoriteStreams={favoriteStreams}
           onToggleFavorite={toggleFavorite}
@@ -306,7 +306,7 @@ function App() {
   return (
     <div className="app-container">
       <header>
-        <h1>Radio Streaming App</h1>
+        <h1>Streaming App</h1>
         <div className={`connection-status ${isOnline ? "online" : "offline"}`}>
           {isOnline ? "Online" : "Offline"}
         </div>
