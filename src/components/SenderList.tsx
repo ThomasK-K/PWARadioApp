@@ -24,11 +24,12 @@ const SenderList: React.FC<SenderProps> = (props) => {
     RadioStation | undefined
   >(undefined);
 
+
   // console.log("Stations: ", stations, favoriteNames);
 
   // Handler für die Auswahl einer Station
   const handleStationSelect = (station: RadioStation) => {
-    console.log("Ausgewählte Station:", station);
+    // console.log("Ausgewählte Station:", station);
     setSelectedStation(station);
   };
 

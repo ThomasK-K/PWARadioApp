@@ -1,12 +1,16 @@
 import { useEffect } from 'react';
+import { messageState } from "../state/actualStream";
+import { useRecoilState } from 'recoil';
 
 /**
  * Hook zur Bereinigung von localStorage bei App-Start
  * Wird einmal beim App-Start ausgeführt, um ungültige localStorage-Einträge zu entfernen
  */
 export function useLocalStorageCleanup() {
+    const [, setMessage] = useRecoilState(messageState);
+  
   useEffect(() => {
-    console.log('Bereinige localStorage...');
+    // console.log('Bereinige localStorage...');
     
     try {
       // Liste der Schlüssel, die wir überprüfen wollen
@@ -45,16 +49,21 @@ export function useLocalStorageCleanup() {
               localStorage.setItem(key, JSON.stringify(value));
             } else {
               // Andernfalls lösche den ungültigen Wert
-              console.log(`Lösche ungültigen localStorage-Wert für ${key}:`, value);
+              // console.log(`Lösche ungültigen localStorage-Wert für ${key}:`, value);
               localStorage.removeItem(key);
             }
           }
         } catch (error) {
-          console.error(`Fehler beim Überprüfen des Schlüssels ${key}:`, error);
+          setMessage({
+            type: "Error",
+            name: "LocalStorageCheckError",
+            message: `Fehler beim Überprüfen des localStorage-Schlüssels ${key}.`,
+          });
+          // console.error(`Fehler beim Überprüfen des Schlüssels ${key}:`, error);
         }
       }
       
-      console.log('localStorage-Bereinigung abgeschlossen');
+      // console.log('localStorage-Bereinigung abgeschlossen');
     } catch (error) {
       console.error('Fehler bei der localStorage-Bereinigung:', error);
     }

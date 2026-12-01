@@ -1,11 +1,14 @@
 // import { useAudioPlayer } from "../hooks/useAudioPlayer";
 // import { selectedMpdUrlState } from "../state/mpdUrls";
 import type { RadioStream } from "../types/types";
+import { useRecoilState } from 'recoil';
+import { messageState } from "../state/actualStream";
 
 
 export const playStream = async (track: RadioStream, radioMode: string, selectedUrl: string) : Promise<void> => {
   // const { play } = useAudioPlayer();
   // const [selectedUrl] = useRecoilState(selectedMpdUrlState);
+  const [message, setMessage] = useRecoilState(messageState);
 
   // Implementation for playing the stream
   try {
@@ -19,7 +22,12 @@ export const playStream = async (track: RadioStream, radioMode: string, selected
       });
     }
   } catch (error) {
-    console.log("Error handling play press:", error);
+    // console.log("Error handling play press:", error);
+    setMessage({
+      type: "Error",
+      name: "PlayStreamError",
+      message: `Fehler beim Abspielen des Streams ${track.name}.`,
+    });
   }
 };
 

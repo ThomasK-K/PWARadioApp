@@ -17,14 +17,9 @@ import "./styles/UpdateNotification.css";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import { useRecoilState } from "recoil";
-import { selectedMpdUrlState } from "../src/state/mpdUrls";
 import { messageState } from "./state/actualStream";
+import { selectedMpdUrlState } from "../src/state/mpdUrls";
 
-// type MessageType = {
-//   type: "Error" | "Info" | "Warning";
-//   name: string;
-//   message: string;
-// };
 
 function App() {
   // Bereinige localStorage beim App-Start
@@ -34,9 +29,6 @@ function App() {
   const [isOnline, setIsOnline] = useState<boolean>(true);
   const [newVersionAvailable, setNewVersionAvailable] =
     useState<boolean>(false);
-  // const [message, setMessage] = useState<MessageType | null>(null);
-  const [message, setMessage] = useRecoilState(messageState);
-
   const [selectedUrl] = useRecoilState(selectedMpdUrlState);
   const [stations, setStations] = useState<PlaylistType[]>([]);
   const [playlists, setPlaylists] = useState<PlaylistType[]>([]);
@@ -44,6 +36,7 @@ function App() {
   const [favoriteStreams, setFavoriteStreams] = useState<RadioStream[]>(
     safeGetItem<RadioStream[]>("favoriteStreams", []),
   );
+  const [message, setMessage] = useRecoilState(messageState);
 
   function filterByName<T extends { name: string }>(
     items: T[],
@@ -79,20 +72,23 @@ function App() {
       }
     };
     fetchStatus();
-    console.log("App fetchStatus called", message);
   }, []);
 
   useEffect(() => {
-    console.log("App selectedUrl:", selectedUrl);
     if (!selectedUrl) {
       console.warn("Keine URL ausgewählt");
-      setMessage({ type: "Info", name: "", message: "" });
+
       setStations([]);
       setPlaylists([]);
     }
     const loadStations = async () => {
       if (!selectedUrl) {
-        console.warn("Keine URL ausgewählt");
+        // console.warn("Keine URL ausgewählt");
+        setMessage({
+          type: "Error",
+          name: "NoUrlSelected",
+          message: "Keine URL ausgewählt.",
+        });
         return;
       }
 
@@ -100,15 +96,15 @@ function App() {
         const apiUrl = `${selectedUrl}/getPlaylistsByType?type=m3u`;
         const response = await fetchMPDPlaylists(apiUrl);
         setStations(response);
-        setMessage({ type: "Info", name: "", message: "" });
+
       } catch (e) {
-        console.error("Fehler beim Laden der Stationen:", e);
-        setStations([]);
+        // console.error("Fehler beim Laden der Stationen:", e);
         setMessage({
           type: "Error",
           name: "StationsError",
-          message: "Die Sender konnten nicht geladen werden.",
-        });
+          message: "Die Stationen konnten nicht geladen werden.",
+        }); 
+        setStations([]);
       }
     };
 
@@ -120,17 +116,17 @@ function App() {
 
       try {
         const apiUrl = `${selectedUrl}/getPlaylistsByType?type=tidal`;
-        console.log("Versuche Playlists zu laden von:", apiUrl);
+        // console.log("Versuche Playlists zu laden von:", apiUrl);
         const response = await fetchMPDPlaylists(apiUrl);
         setPlaylists(response);
-        setMessage({ type: "Info", name: "", message: "" });
+
       } catch (e) {
         setMessage({
           type: "Error",
           name: "PlaylistsError",
           message: "Die Playlists konnten nicht geladen werden.",
         });
-        console.error("Fehler beim Laden der Playlists:", e);
+        // console.error("Fehler beim Laden der Playlists:", e);
         setPlaylists([]);
       }
     };
@@ -141,7 +137,12 @@ function App() {
         loadPlaylists();
       }
     } catch (error) {
-      console.error("Unerwarteter Fehler:", error);
+      // console.error("Unerwarteter Fehler:", error);
+      setMessage({
+        type: "Error",
+        name: "UnexpectedError",
+        message: "Ein unerwarteter Fehler ist aufgetreten.",
+      });
     }
   }, [selectedUrl, reloadKey]);
 
@@ -175,7 +176,7 @@ function App() {
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
       window.removeEventListener("sw-update-available", handleUpdateAvailable);
-      setMessage({ type: "Info", name: "", message: "" });
+
 
       mediaQuery.removeEventListener("change", handleThemeChange);
     };
@@ -202,13 +203,21 @@ function App() {
       aria-live="polite"
     >
       {
-        message !== null &&
-          ((message.type === "Error" &&  (
+        (message.type === "Error" && (
+          <div
+            className="status-message status-error"
+            onClick={() => setMessage({ type: "", name: "", message: "" })}
+          >
+            <div>
+              <strong>{message?.name}</strong>
+              <p>{message?.message}</p>
+            </div>
+          </div>
+        )) ||
+          (message.type === "Info" && (
             <div
-              className="status-message status-error"
-              onClick={() =>
-                setMessage({ type: "", name: "", message: "" })
-              }
+              className="status-message status-info"
+              onClick={() => setMessage({ type: "", name: "", message: "" })}
             >
               <div>
                 <strong>{message?.name}</strong>
@@ -216,33 +225,18 @@ function App() {
               </div>
             </div>
           )) ||
-            (message.type === "Warning" &&(
-              <div
-                className="status-message status-warning"
-                onClick={() =>
-                  setMessage({ type: "", name: "", message: "" })
-                }
-              >
-                <div>
-                  <strong>{message?.name}</strong>
-                  <p>{message?.message}</p>
-                </div>
+          (message.type === "Warning" && (
+            <div
+              className="status-message status-warning"
+              onClick={() => setMessage({ type: "", name: "", message: "" })}
+            >
+              <div>
+                <strong>{message?.name}</strong>
+                <p>{message?.message}</p>
               </div>
-            )) ||
-            (message.type === "Info" && message.message && (
-              <div
-                className="status-message status-info"
-                onClick={() =>
-                  setMessage({ type: "", name: "", message: "" })
-                }
-              >
-                <div>
-                  <strong>{message?.name}</strong>
-                  <p>{message?.message}</p>
-                </div>
-              </div>
-            )) ||
-            true) // Fallback to avoid rendering nothing if message type doesn't match any known type
+            </div>
+          )) ||
+          true // Fallback to avoid rendering nothing if message type doesn't match any known type
       }
       {!selectedUrl && (
         <div className="status-message status-warning">
@@ -323,15 +317,7 @@ function App() {
           {isOnline ? "Online" : "Offline"}
         </div>
       </header>
-      {MessageHandling}
-      {message && message.type === "Info" && (
-        <div className="status-message status-warning">
-          <p>{message.message}</p>
-          <div>
-            <strong>{message.name}</strong>
-          </div>
-        </div>
-      )}
+      {message && <>{MessageHandling}</>}
       <TabContainer
         tabs={tabs}
         defaultTab={activeTabId}

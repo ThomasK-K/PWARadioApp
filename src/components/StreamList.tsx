@@ -6,8 +6,7 @@ import { useRecoilState } from "recoil";
 import { selectedMpdUrlState } from "../state/mpdUrls";
 // import { radioModeState } from "../state/radioMode";
 import { playPlaylist, playStream } from "../utils/playStream";
-import { actualStreamState,messageState } from "../state/actualStream";
-
+import { actualStreamState, messageState } from "../state/actualStream";
 
 interface StreamListProps {
   station?: RadioStation;
@@ -26,7 +25,6 @@ export const StreamList: React.FC<StreamListProps> = ({
   const [selectedUrl] = useRecoilState(selectedMpdUrlState);
   // const [radioMode] = useRecoilState(radioModeState);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const { isPlaying, currentUrl } = useAudioPlayer();
   const [, setActualStream] = useRecoilState(actualStreamState);
   const [, setMessage] = useRecoilState(messageState);
@@ -36,7 +34,6 @@ export const StreamList: React.FC<StreamListProps> = ({
 
     const loadStreams = async () => {
       setIsLoading(true);
-      setError(null);
 
       try {
         const apiUrl = `${selectedUrl}/playlistcontent?name=${station.name}`;
@@ -59,7 +56,12 @@ export const StreamList: React.FC<StreamListProps> = ({
         setStreams(parsedTracks);
       } catch (e) {
         console.error("Error loading streams:", e);
-        setError("Fehler beim Laden der Streams");
+        // setError("Fehler beim Laden der Streams");
+        setMessage({
+          type: "Error",
+          name: "LoadStreamsError",
+          message: "Fehler beim Laden der Streams",
+        });
         setStreams([]);
       } finally {
         setIsLoading(false);
@@ -73,20 +75,34 @@ export const StreamList: React.FC<StreamListProps> = ({
     try {
       if (!stream) return;
       setActualStream(stream.name);
-      setMessage({ type: "Warning", name: stream.name, message: "Sender wird abgespielt" });
-      await playStream(stream,"mpd", selectedUrl);
+      setMessage({
+        type: "Warning",
+        name: stream.name,
+        message: "Sender wird abgespielt",
+      });
+      await playStream(stream, "mpd", selectedUrl);
     } catch (error) {
-      console.error("Error handling play press:", error);
+      // console.error("Error handling play press:", error);
+      setMessage({
+        type: "Error",
+        name: "PlayStreamError",
+        message: `Fehler beim Abspielen des Streams ${stream?.name}.`,
+      });
     }
   };
   const handlePlayPlaylist = async (station: RadioStation | undefined) => {
     try {
       if (!station?.name) return;
-      await playPlaylist(station.name,selectedUrl);
+      await playPlaylist(station.name, selectedUrl);
     } catch (error) {
-      console.error("Error handling play playlist:", error);
+      setMessage({
+        type: "Error",
+        name: "PlayPlaylistError",
+        message: `Fehler beim Abspielen der Playlist ${station?.name}.`,
+      });
+      // console.error("Error handling play playlist:", error);
     }
-  }
+  };
 
   return (
     <div className="stream-list-container">
@@ -102,8 +118,6 @@ export const StreamList: React.FC<StreamListProps> = ({
           <h2>{station?.name || "Streams"}</h2>
         </button>
       </div>
-
-      {error && <div className="error-message">{error}</div>}
 
       {isLoading ? (
         <div className="loading-indicator">Lade Streams...</div>
@@ -123,7 +137,9 @@ export const StreamList: React.FC<StreamListProps> = ({
                 >
                   <div className="stream-info">
                     <div className="stream-name">{stream.name}</div>
-                    <div className="stream-name">{stream.artists?.[0]?.name}</div>
+                    <div className="stream-name">
+                      {stream.artists?.[0]?.name}
+                    </div>
                   </div>
                   <div className="play-button">
                     {isLoading && currentUrl === stream.url ? (
