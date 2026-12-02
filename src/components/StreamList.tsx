@@ -6,6 +6,7 @@ import { useRecoilState } from "recoil";
 import { selectedMpdUrlState } from "../state/mpdUrls";
 import { playPlaylist, playStream } from "../utils/playStream";
 import { actualStreamState, messageState } from "../state/actualStream";
+import { deleteStreamFromPlaylist} from "../utils/playlistUtils";
 
 interface StreamListProps {
   station?: RadioStation;
@@ -78,9 +79,9 @@ export const StreamList: React.FC<StreamListProps> = ({
     loadStreams();
   }, [station?.name, selectedUrl, setMessage]);
 
-  const handleDeleteStream = (stream: RadioStream) => {
-    console.log(`Deleting stream: ${stream.name}`);
+  const handleDeleteStream = async(stream: RadioStream) => {
     setStreams((prevStreams) => prevStreams.filter((s) => s.id !== stream.id));
+    await deleteStreamFromPlaylist(selectedUrl,station?.url,stream.url)
   };
 
   const handlePlayPress = async (stream: RadioStream | undefined) => {

@@ -127,16 +127,6 @@ export const StationList: React.FC<StationProps> = ({
               <li
                 key={station.id}
                 className="station-item"
-                // onClick={() => onStationSelect(station)}
-                // onKeyDown={(event) => {
-                //   if (
-                //     event.target === event.currentTarget &&
-                //     (event.key === "Enter" || event.key === " ")
-                //   ) {
-                //     event.preventDefault();
-                //     onStationSelect(station);
-                //   }
-                // }}
                 tabIndex={0}
               >
                 <div className="station-content">

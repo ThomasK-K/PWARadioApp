@@ -66,3 +66,16 @@ export const addTracksToPlaylist = async (
     console.log("Error handling adding tracks to playlist: ", error);
   }
 };
+
+export const deleteStreamFromPlaylist = async (
+  selectedUrl: string | undefined,
+  stationUrl: string | undefined,
+  trackUri: string,
+): Promise<Response | undefined> => {
+  if (!selectedUrl) return;
+  try {
+    return await fetch(`${selectedUrl}/removeTrackFromPlaylist?playlisturi=${encodeURIComponent(stationUrl || "")}&trackuri=${encodeURIComponent(trackUri)}`);
+  } catch (error) {
+    console.log("Error handling deleting track: ", error);
+  }
+};  
