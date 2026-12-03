@@ -6,7 +6,6 @@ import { useRecoilState } from "recoil";
 import { selectedMpdUrlState } from "../state/mpdUrls";
 import { ConfirmModal } from "./partials/ConfirmModal";
 
-
 interface StationProps {
   stations: Playlist[];
   onStationSelect: (station: RadioStation) => void;
@@ -124,15 +123,14 @@ export const StationList: React.FC<StationProps> = ({
               </div>
             </li>
             {stations.map((station) => (
-              <li
-                key={station.id}
-                className="station-item"
-                tabIndex={0}
-              >
+              <li key={station.id} className="station-item" tabIndex={0}>
                 <div className="station-content">
                   <div
                     className="station-logo-container"
-                    onClick={() => onStationSelect({ ...station, url: station.uri })}
+                    onClick={() => {
+                      console.log("Station selected:",{...station,url: station.uri});
+                      onStationSelect(station);
+                    }}
                   >
                     {station.imageUrl ? (
                       <img
@@ -146,7 +144,9 @@ export const StationList: React.FC<StationProps> = ({
                   </div>
                   <div
                     className="station-name"
-                    onClick={() => onStationSelect({ ...station, url: station.uri })}
+                    onClick={() =>
+                      onStationSelect(station)
+                    }
                   >
                     {station.name}
                   </div>

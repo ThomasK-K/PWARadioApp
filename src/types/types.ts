@@ -31,6 +31,7 @@ export interface Playlist {
   id?: string;
   name: string;
   uri: string;
+  url: string;
   imageUrl?: string; // Optional Bild-URL für die Station
 }
 

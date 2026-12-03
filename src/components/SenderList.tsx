@@ -29,7 +29,7 @@ const SenderList: React.FC<SenderProps> = (props) => {
 
   // Handler für die Auswahl einer Station
   const handleStationSelect = (station: RadioStation) => {
-    // console.log("Ausgewählte Station:", station);
+    //  console.log("Ausgewählte Station:", station);
     setSelectedStation(station);
   };
 

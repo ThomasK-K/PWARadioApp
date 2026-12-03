@@ -6,7 +6,7 @@ import { useRecoilState } from "recoil";
 import { selectedMpdUrlState } from "../state/mpdUrls";
 import { playPlaylist, playStream } from "../utils/playStream";
 import { actualStreamState, messageState } from "../state/actualStream";
-import { deleteStreamFromPlaylist} from "../utils/playlistUtils";
+import { deleteStreamFromPlaylist } from "../utils/playlistUtils";
 
 interface StreamListProps {
   station?: RadioStation;
@@ -79,9 +79,9 @@ export const StreamList: React.FC<StreamListProps> = ({
     loadStreams();
   }, [station?.name, selectedUrl, setMessage]);
 
-  const handleDeleteStream = async(stream: RadioStream) => {
+  const handleDeleteStream = async (stream: RadioStream) => {
     setStreams((prevStreams) => prevStreams.filter((s) => s.id !== stream.id));
-    await deleteStreamFromPlaylist(selectedUrl,station?.url,stream.url)
+    await deleteStreamFromPlaylist(selectedUrl, station?.url, stream.url);
   };
 
   const handlePlayPress = async (stream: RadioStream | undefined) => {
@@ -152,26 +152,29 @@ export const StreamList: React.FC<StreamListProps> = ({
                         {stream.artists?.[0]?.name}
                       </div>
                     </div>
-                    <div className="play-button"
-                     onClick={() => handlePlayPress(stream)}
-                    >
-                      {isLoading && currentUrl === stream.url ? (
-                        <span className="material-icons">radio</span>
-                      ) : (
-                        <span className="material-icons">
-                          {isCurrentlyPlaying ? "pause" : "play_arrow"}
-                        </span>
-                      )}
+                    <div>
+                      <div
+                        className="play-button"
+                        onClick={() => handlePlayPress(stream)}
+                      >
+                        {isLoading && currentUrl === stream.url ? (
+                          <span className="material-icons">radio</span>
+                        ) : (
+                          <span className="material-icons">
+                            {isCurrentlyPlaying ? "pause" : "play_arrow"}
+                          </span>
+                        )}
+                      </div>
+                      <button
+                        onClick={() => {
+                          handleDeleteStream(stream);
+                        }}
+                        className="action-button delete"
+                        aria-label="URL löschen"
+                      >
+                        🗑️
+                      </button>
                     </div>
-                    <button
-                      onClick={() => {
-                        handleDeleteStream(stream);
-                      }}
-                      className="action-button delete"
-                      aria-label="URL löschen"
-                    >
-                      🗑️
-                    </button>
                   </div>
                 </div>
                 <button
