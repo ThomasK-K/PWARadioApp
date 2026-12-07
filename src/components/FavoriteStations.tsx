@@ -37,6 +37,12 @@ const FavoriteStreams: React.FC<FavoriteStreamsProps> = ({
       </p>
     );
   }
+  else if (!favoriteStreams) {
+    return null;
+  }
+  else {
+    console.log;
+  }
 
   return (
     <div className="favorites-list">
@@ -54,9 +60,9 @@ const FavoriteStreams: React.FC<FavoriteStreamsProps> = ({
                 </span>
               }
               <span className="favorite-tile-name">{stream.name}</span>
-              {stream.artists && (
-                <span className="favorite-tile-artist">{stream.artists[0].name}</span>
-              ) }
+              {/* {stream.artists !== undefined && (
+                <span className="favorite-tile-artist">{stream.artists[0]?.name}</span>
+              ) } */}
             </button>
             <button
               className="favorite-tile-remove"

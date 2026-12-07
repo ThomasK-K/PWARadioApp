@@ -10,7 +10,7 @@ import TdPlaylist from "./components/TdPlayList";
 import { PlayerControl } from "./components/PlayerControl";
 import { fetchMPDPlaylists } from "../src/data/fetchMPDPlaylists";
 import { useLocalStorageCleanup } from "../src/utils/localStorageCleanup";
-import { safeGetItem,  } from "./utils/storageUtils";
+import { safeGetItem } from "./utils/storageUtils";
 import { MPDstatus } from "./utils/playStream";
 import "./styles/UpdateNotification.css";
 
@@ -20,11 +20,9 @@ import { useRecoilState } from "recoil";
 import { messageState } from "./state/actualStream";
 import { selectedMpdUrlState } from "../src/state/mpdUrls";
 
-
 function App() {
   // Bereinige localStorage beim App-Start
   useLocalStorageCleanup();
-
   // Prüfe die Online/Offline-Verbindung
   const [isOnline, setIsOnline] = useState<boolean>(true);
   const [newVersionAvailable, setNewVersionAvailable] =
@@ -90,14 +88,13 @@ function App() {
         const apiUrl = `${selectedUrl}/getPlaylistsByType?type=m3u`;
         const response = await fetchMPDPlaylists(apiUrl);
         setStations(response);
-
       } catch (e) {
         // console.error("Fehler beim Laden der Stationen:", e);
         setMessage({
           type: "Error",
           name: "StationsError",
           message: "Die Stationen konnten nicht geladen werden.",
-        }); 
+        });
         setStations([]);
       }
     };
@@ -113,7 +110,6 @@ function App() {
         // console.log("Versuche Playlists zu laden von:", apiUrl);
         const response = await fetchMPDPlaylists(apiUrl);
         setPlaylists(response);
-
       } catch (e) {
         setMessage({
           type: "Error",
@@ -170,7 +166,6 @@ function App() {
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
       window.removeEventListener("sw-update-available", handleUpdateAvailable);
-
 
       mediaQuery.removeEventListener("change", handleThemeChange);
     };

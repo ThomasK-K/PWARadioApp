@@ -22,7 +22,8 @@ export function useLocalStorageCleanup() {
         'theme',
         'notifications',
         'colorScheme',
-        'countdown-time'
+        'countdown-time',
+        'favoriteStreams'
       ];
       
       // Überprüfe und bereinige jeden Schlüssel
