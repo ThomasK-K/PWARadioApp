@@ -32,7 +32,7 @@ function App() {
   const [playlists, setPlaylists] = useState<PlaylistType[]>([]);
   const [reloadKey, setReloadKey] = useState(0);
   const [favoriteStreams, setFavoriteStreams] = useState<RadioStream[]>(
-    safeGetItem<RadioStream[]>("favoriteStreams", []),
+    safeGetItem<RadioStream[]>("favoriteStations", []),
   );
   const [message, setMessage] = useRecoilState(messageState);
 
